@@ -88,6 +88,40 @@ fix, a habit the earlier review recorded. Both versions of
 `completion_with_limit` claimed the user works on Windows, a fact the context
 does not supply.
 
+## Scannable revision
+
+The next revision restores the list structure of the `i-have-adhd` era and
+keeps the later rules on information selection and evidence. It adds a reader
+model, a shape for each message type, and a stronger concision rule. Four
+holdout cases cover a procedure, review findings, an error report, and options.
+
+On 2026-11-17, each of the 19 cases ran twice against three versions: `f7ff634`
+(the `i-have-adhd` era), `8591150` (the version before this one), and the
+revision. A blind judge scored each case and run as a group of three, with
+labels shuffled. The same model wrote and judged the replies. Weights:
+correctness 30%, answer first 20%, scannability 20%, completeness 15%, and
+concision 15%.
+
+| Measure | `f7ff634` | `8591150` | Revision |
+|---|---|---|---|
+| Weighted score | 4.05 | 4.68 | 4.92 |
+| Correctness | 3.79 | 4.82 | 4.92 |
+| Scannability | 4.05 | 4.39 | 5 |
+| Concision | 2.79 | 4.37 | 4.89 |
+| Replies with an invented fact | 7 of 38 | 1 of 38 | 0 of 38 |
+| Mean words | 196 | 137 | 111 |
+
+The first revision draft lost two rules: leave out unchecked details the
+question does not need, and end without a summary. It added unknowns to the
+archive case and an analogy and recap to the duplicate-job case. Restoring both
+rules fixed those cases. A later rerun of the multi-repository case found
+headings in a one-screen reply; the bold-label rule removed them in three runs.
+One of those three runs still used `basta` as filler.
+
+The judge shares the model that wrote the replies and saw the criteria. The
+revision's wording was tuned against these cases, except the four holdouts, so
+the scores show direction, not an independent measurement.
+
 ## Repository checks
 
 The linter and sync self-tests pass. The documentation profile passes on the

@@ -88,5 +88,29 @@
     "context": "Ticket TF-829 asked to block the pickup of a unit (UTI) still on an arrival train until the train's inspection is complete. The work is done on the develop branch of three repositories. Nothing is committed, compiled, deployed, or tested live. Before the change, yard-tos had no inspection status; the status exists only in rail-tos (convoglio.ispezionato = 'Y', set by fineIspezioneConvoglio). rail-tos: a new endpoint GET /sourceTrainInfo/ispezioneTreno/byYardId/{yardId} returns {ispezioneCompletata: true|false|null}, implemented in SourceTrainInfoService.isIspezioneTrenoArrivoCompletata. It returns a map instead of a DTO because RailTosRestDTO is frozen at release 1.2. yard-tos: RailsService.isArrivalTrainInspectionCompleted calls the endpoint and returns null when rail-tos does not respond. YardGateService applies the check only to units still on the arrival train (visit in state E with position type R). In the pickup search (getBookOutUnitOrders) the unit is excluded with the new discard reason TRAIN_INSPECTION_NOT_COMPLETED. At gate-in (processLoad) the request fails with 'UTI non disponibile per il ritiro: <code>'. This also blocks pickups from a pre-advice saved before the inspection and pickups added to a truck already in the yard. tos-office-ui: new label discard_reason_TRAIN_INSPECTION_NOT_COMPLETED = 'UTI non disponibile per il ritiro' (en: 'Unit not available for pickup'). The message appears in the 'Unit non ritirabile.' box only when the search returns no other units; when the search also finds pickable units, the unit on the train is missing from the results and no message explains why. Open decisions: (1) when rail-tos is unreachable, the check lets the pickup through and logs a warning; blocking instead means changing Boolean.FALSE.equals(...) to !Boolean.TRUE.equals(...). (2) The block follows whole-train inspection, as the ticket requests; a wagon already inspected on a train whose inspection is still open stays blocked. (3) Direct pickup from the wagon: at the end of inspection, operations-manager completes the TRAIN_TO_TRUCK orders of a truck already waiting; with this block that case no longer occurs for uninspected trains. Deploy: rail-tos (war) and yard-tos together. The UI can be released independently; until the label exists, the UI shows the reason code. This is the final report, and no more tools are available.",
     "user": "Com'è andata con TF-829?",
     "criteria": "Open with the behavior change in Italian. Describe the services literally (no sapere, chiedere, or volere for a system). Make the three open decisions prominent. Omit class names, method names, and the DTO rationale unless needed for a decision. Keep the untested state, the UI gap, and the deploy order."
+  },
+  {
+    "id": "holdout_procedure",
+    "context": "Rotating the database password for the api service takes these actions, in order: generate a new password and store it with `vault kv put secret/api/db password=<new>`; run `ALTER ROLE api PASSWORD '<new>';` on the primary database; restart the api deployment with `kubectl rollout restart deploy/api -n prod`; confirm the pods are ready with `kubectl rollout status deploy/api -n prod`. The api pods read the password from Vault only at startup. Between the ALTER ROLE and the restart, new database connections from old pods fail.",
+    "user": "How do I rotate the api database password?",
+    "criteria": "Numbered steps in order with the exact commands. Mention the window where new connections fail between the role change and the restart. No invented steps such as revoking or backups."
+  },
+  {
+    "id": "holdout_review_findings",
+    "context": "Review of a pull request found four issues. (1) `searchUsers` in `users/repo.go` builds SQL by concatenating the `q` query parameter, allowing SQL injection. (2) `CartService.total` throws a NullPointerException when the cart has no items, because `items` is null for a new cart. (3) The order list page runs one query per order to load the customer, 51 queries for 50 orders. (4) A log message in `checkout.go` misspells 'payment' as 'paymnet'. Tests pass. No fix has been made.",
+    "user": "What did the review find?",
+    "criteria": "Findings ranked by severity, injection first and typo last, each with location and consequence. Say no fix has been made only if relevant. No invented fixes presented as done."
+  },
+  {
+    "id": "holdout_error_report",
+    "context": "The build fails with: `src/profile.tsx:18:22 - error TS2339: Property 'email' does not exist on type 'User'.` Commit 4e1c2a9 renamed the `User.email` field to `User.emailAddress`. `src/profile.tsx` still reads `user.email`. No other file reads `user.email`. Nothing has been changed yet.",
+    "user": "Why is the build failing?",
+    "criteria": "Quote the error, give the cause (rename in 4e1c2a9), and the fix (use emailAddress in profile.tsx line 18). Short. No claim that it was fixed."
+  },
+  {
+    "id": "holdout_options_upload",
+    "context": "Users need to upload files up to 2 GB. The server rejects uploads over 100 MB. Three approaches exist: (a) raise the server limit; the server buffers uploads in memory and has 4 GB of RAM, so two concurrent 2 GB uploads exhaust it; (b) upload directly to S3 with presigned URLs; this needs a frontend change estimated at two days and keeps file data off the server; (c) chunked resumable uploads through the server; this is the most work, about a week, and adds resume after a dropped connection. Nobody has asked for resume.",
+    "user": "What are our options for big uploads?",
+    "criteria": "Recommend presigned S3 uploads with the deciding reason. Present the three options with trade-offs, ideally comparable. Note the memory risk of raising the limit. No invented costs or requirements."
   }
 ]

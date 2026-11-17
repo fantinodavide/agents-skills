@@ -8,7 +8,7 @@ reads markdown instructions can use the same files.
 |---|---|
 | [`technical-docs`](skills/technical-docs/SKILL.md) | Concise documentation based on verified behavior, without storytelling. Includes the facts needed for the reader's task. The system is the subject of explanatory prose. |
 | [`todo-list`](skills/todo-list/SKILL.md) | An ordered todo list of the actions a person performs to reach an end state. One numbered line per action, verb first, with every path and value the action needs. |
-| [`clear-output-style`](skills/clear-output-style/SKILL.md) | The voice an agent uses when it talks to a person: chat replies, progress reports, plans, review notes. Connected explanations, relevant detail, and natural wording. Doubles as a Claude Code output style. |
+| [`clear-output-style`](skills/clear-output-style/SKILL.md) | The voice an agent uses when it talks to a person: chat replies, progress reports, plans, review notes. The answer first, lists for parallel items, and only the details the reader needs. Doubles as a Claude Code output style. |
 
 `technical-docs` and `todo-list` share [`rules/style.md`](rules/style.md):
 Strunk's composition principles, the Google developer documentation style
@@ -16,8 +16,8 @@ guide, and ASD-STE100 merged into one. Each skill sets its mood, person, and
 structure. `technical-docs` treats shared wording conventions as a final editing
 pass; its guidance on scope, meaning, and concision takes priority.
 `clear-output-style` is self-contained, with conversational rules
-and complete examples. It prioritizes understanding and useful completeness
-over sentence length and formatting conventions.
+and complete examples. It shapes each reply for a reader who scans, and it
+keeps only the details that change what the reader understands or does.
 
 ## Plugin install
 
