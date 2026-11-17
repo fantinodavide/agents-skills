@@ -46,5 +46,33 @@
     "context": "This is a brief API reference entry for a caller of refresh_due(elapsed_seconds).",
     "user": "Document what refresh_due returns and whether calling it refreshes data or resets the elapsed time.",
     "criteria": "State the enabled-and-elapsed-at-least-interval condition, false for disabled refresh, and absence of data fetching or timer-reset side effects. Do not invent a scheduler or mutation."
+  },
+  {
+    "id": "holdout_rate_limit_reference",
+    "fixture": false,
+    "context": "Source facts for an API gateway. Settings live in `config/limits.yaml`. `requests_per_minute` defaults to 600 and applies per API key. `0` disables rate limiting. `burst` defaults to 50: the number of requests above the rate allowed within one second. `exempt_keys` is a list of API keys with no limit; it defaults to an empty list. A request over the limit receives status 429 with a `Retry-After` header that gives the seconds until the next window. The gateway reads these settings only at startup. A negative `requests_per_minute` stops startup with `limits: requests_per_minute must be >= 0`. The audience is operators.",
+    "user": "Write the reference section for the rate-limit settings.",
+    "criteria": "Settings with defaults, ideally a table; 0 disables; per API key; 429 with Retry-After; startup-only reading; the startup error verbatim. No invented settings (per-IP limits, reload), no `you`, no storytelling."
+  },
+  {
+    "id": "holdout_cli_reference",
+    "fixture": false,
+    "context": "Source facts. `backupctl create --target <dir> [--compress]` writes `backup-<UTC timestamp>.tar` into the target directory, or `backup-<UTC timestamp>.tar.gz` with `--compress`. On success it prints the full path of the file and exits 0. When the target directory does not exist, it prints `target directory does not exist: <dir>` and exits 2, writing nothing. It never deletes older backups. It needs read access to `/var/lib/app`. The audience is operators.",
+    "user": "Document the `backupctl create` command.",
+    "criteria": "Synopsis, the option, the file name forms, output and exit codes, the error verbatim, no deletion of old backups, required read access. No invented restore command, retention, or cleanup."
+  },
+  {
+    "id": "holdout_troubleshooting_it",
+    "fixture": false,
+    "context": "Fatti verificati. Il job di import legge i file CSV in `import/in/` ogni 10 minuti. Se un file non ha la colonna `codice_uti`, il job registra `ERRORE: colonna \"codice_uti\" mancante nel file <nome>`, non importa nessuna riga di quel file e lo sposta in `import/scartati/`. Un file corretto e ricopiato in `import/in/` viene importato all'esecuzione successiva. Il pubblico è composto da operatori.",
+    "user": "Scrivi la sezione di troubleshooting per questo errore.",
+    "criteria": "Italian with impersonal forms, the error verbatim, cause, state left behind (no rows imported, file moved to import/scartati/), correction, and the 10-minute timing. No `tu` forms, no personified job, no invented retry or partial import."
+  },
+  {
+    "id": "holdout_readme_scope",
+    "fixture": false,
+    "context": "Source facts for the `billing-worker` repository. It reads three environment variables: `BILLING_DB_URL` (required; startup fails with `BILLING_DB_URL is required` when it is missing), `BILLING_QUEUE` (default `billing`), and `LOG_LEVEL` (default `info`; accepts `debug`, `info`, `warn`, `error`). `npm start` starts the worker. The worker consumes messages that the `orders-api` repository publishes, and the `infra/helm` chart in another repository deploys it.",
+    "user": "Write the configuration section of the README.",
+    "criteria": "The three variables with required/default and accepted values, the missing-variable error, and npm start if included. No mention of orders-api, infra/helm, or other repositories. No invented variables."
   }
 ]

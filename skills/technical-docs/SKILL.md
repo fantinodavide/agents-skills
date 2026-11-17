@@ -77,11 +77,12 @@ state. These are possible details, not a checklist to fill in every section.
 |---|---|
 | Reference | The behavior and values needed to choose an input or call an operation. |
 | Explanation | The mechanism and consequences needed to answer the stated question. |
-| Procedure | Necessary prerequisites, ordered actions, and a check of the result. |
+| Procedure | Necessary prerequisites, ordered actions, and a check of the result that the source supports. |
 | Troubleshooting | The symptom, its supported cause, the state left behind, and the correction. |
 
 Use a paragraph for one point, a table for comparable values, and numbered
-steps for a sequence. Preserve useful bold lead-ins and emphasis when editing.
+steps for a sequence. Values a reader looks up, such as defaults, allowed
+values, outputs, and exit codes, go in a table or labeled list, not in prose. Preserve useful bold lead-ins and emphasis when editing.
 Short bold labels can make a list easier to scan; they do not require a table.
 Add headings only when they help navigation. State each fact once: a table
 needs no prose that repeats its rows, and a complete section needs no recap.
@@ -91,7 +92,9 @@ Use the system, setting, file, or operation as the subject of explanatory prose.
 Use present tense for behavior, without `you` or `your`. Numbered procedures
 use imperative actions. Italian prose uses impersonal forms such as `si esegue`
 or `va eseguito`. Describe automatic actions as automatic; include an operator
-override only when it exists and belongs to the task.
+override only when it exists and belongs to the task. Describe software
+literally: it stores, reads, checks, rejects, or returns; it does not know,
+want, ask, or decide.
 
 ## Examples and errors
 
@@ -125,7 +128,9 @@ resulting behavior without an account of the edit.
 
 Check material claims and example syntax. Run examples or focused checks when
 feasible and relevant. Do not perform destructive or external actions to validate
-prose. Report a material verification limit in the handoff.
+prose. Keep the handoff outside the document and short: a material source
+discrepancy or verification limit, one sentence each. Leave out notes on what
+the document omits or how it was written.
 
 Apply [the shared wording rules](../../rules/style.md) as a final editing pass.
 Prefer familiar, literal words, stable terms, and active voice. The conventions

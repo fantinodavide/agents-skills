@@ -74,8 +74,8 @@ closing recap. A text ends when the last fact ends.
 
 ## Paragraphs, lists, and sections
 
-- One topic per paragraph, six sentences at most. The first sentence names the
-  subject, the last carries the consequence.
+- One topic per paragraph, six sentences at most. The first sentence states
+  the point; a reader who stops there still has it.
 - Three or more items go in a list: numbered for a sequence, bulleted for a set.
 - Items start with the same part of speech.
 - Bold lead-ins help readers find items in a list. Use a table when readers
@@ -87,15 +87,15 @@ closing recap. A text ends when the last fact ends.
 ## Examples
 
 Complete enough to paste, real enough to trust: plausible hosts and IDs,
-secrets by reference. Show the multi-entry shape, because one entry makes a map
-look like a scalar. A sentence ending in a colon introduces the block, and the
-fence carries the language.
+secrets by reference. When a value is a collection whose shape is unclear, show
+two entries, because one entry makes a map look like a scalar. A sentence
+ending in a colon introduces the block, and the fence carries the language.
 
 ## Errors and output
 
-Refusals and log lines verbatim, in a fenced block, so a search for the text
-lands on the explanation. Cause first, then fix. Say where output goes and how
-long it survives. Flat voice: no "Uh oh", no apology.
+Refusals and log lines the reader must recognize go verbatim, in a fenced
+block, so a search for the text finds the explanation. Cause first, then fix.
+Say where output goes and how long it survives. Flat voice: no "Uh oh", no apology.
 
 ## Mechanics
 
