@@ -42,6 +42,8 @@ A metaphor makes the reader translate, and two readers translate differently:
 | The value lands. | The value takes effect. |
 | A file born from a dump. | A file derived from a dump. |
 | Circle back to it. | Return to it. |
+| The service knows the status. | The service stores the status. |
+| Yard asks rail for the status. | Yard reads the status from rail. |
 
 ## Words
 
@@ -140,6 +142,8 @@ Italian `si esegue` or `va eseguito`, never `esegui`.
   around or justify it.
 - Search for `ing,` and `ing.` at a clause end. Give each gerund an actor.
 - Read the verbs alone. A verb of movement, birth, or arrival is a metaphor.
+  A system that knows, wants, asks, or decides is a person; give it a literal
+  verb such as stores, reads, or checks.
 - One name per concept.
 - Split any sentence that spans three lines.
 

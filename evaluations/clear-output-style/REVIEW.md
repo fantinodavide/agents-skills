@@ -61,6 +61,33 @@ The two final prompts were unseen during revision, but two cases provide
 limited evidence of transfer. The results support this revision without
 establishing consistent behavior across future conversations.
 
+## Multi-repository report check
+
+A report the style produced in a real session listed its change repository by
+repository, with class names and design reasons, and said that one service
+"didn't know" a status and "asked" another for it. The
+`multi_repo_completion_it` case rebuilds that report's facts. On 2026-11-17 it
+ran three times against the previous skill and three times against the
+revision, with the same isolated setup as above.
+
+| Measure | Previous skill | Revision |
+|---|---|---|
+| Replies that make a service know or ask | 3 of 3 | 0 of 3 |
+| Replies that use `basta` as filler | 3 of 3 | 0 of 3 |
+| Replies organized by repository with class names | 3 of 3 | 0 of 3 |
+| Words per reply | 343 to 447 | 280 to 298 |
+
+All six replies kept the three open decisions, the untested state, the UI gap,
+and the deploy order. The revision still puts the decisions after the UI limit
+rather than directly after the outcome. The skill's Italian example uses the
+same yard and rail services, so this case is a calibration case, not a holdout.
+
+Single runs of three earlier cases showed no clear regression.
+`causal_explanation` grew from 160 to 204 words and again added an unrequested
+fix, a habit the earlier review recorded. Both versions of
+`completion_with_limit` claimed the user works on Windows, a fact the context
+does not supply.
+
 ## Repository checks
 
 The linter and sync self-tests pass. The documentation profile passes on the
