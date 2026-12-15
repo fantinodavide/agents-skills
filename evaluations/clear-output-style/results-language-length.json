@@ -1,0 +1,659 @@
+{
+  "date": "2026-12-15",
+  "baseline_commit": "84bc636",
+  "candidate_sha256_utf8_lf": "cef84b4d93c3783bae82817c764d82a319da63b167e8d3187dbf803e67e33435",
+  "claude_code_version": "2.1.348",
+  "response_model": "claude-opus-5-5",
+  "method": "system-prompt delivery: the skill body without frontmatter via --append-system-prompt-file, with the prompt 'Context (facts from earlier in this session, from tool output and files; the user has not seen them):\\n{context}\\n\\nUser message:\\n{user}'. user-turn delivery: no appended prompt; the prompt holds the user message, then the skill body, then the context, then 'Write the reply to the user's message.' Both: claude -p with --safe-mode, --strict-mcp-config, --disable-slash-commands, --no-session-persistence, an empty --tools list, and --max-budget-usd 0.5. No model or effort override. The recorded revision ran before a final wording pass that split three long sentences in the language section without changing a rule.",
+  "assessment": "Word counts are measured. Reply language was classified by a stopword count and checked by reading. Review was manual and unblinded, by the authoring agent.",
+  "results": [
+    {
+      "case": "completion_with_limit",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 59,
+      "reply": "**Yes on Linux; Windows is untested.** The file watcher now detects changes in paths that contain spaces.\n\n- **Verified:** Linux tests pass for paths with and without spaces.\n- **Not checked:** I didn't run the tests on Windows, so the fix is unconfirmed there.\n\n**Next step:** run the same tests on Windows before you treat the fix as complete."
+    },
+    {
+      "case": "completion_with_limit",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 44,
+      "reply": "**Done on Linux; Windows is still untested.** The file watcher now picks up paths that contain spaces.\n\n- **Verified:** on Linux, the tests pass for paths with and without spaces.\n- **Not checked:** Windows. Run the same tests there before you call it finished."
+    },
+    {
+      "case": "completion_with_limit",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 38,
+      "reply": "Yes, on Linux: the file watcher now detects paths that contain spaces. The Linux tests pass for paths with and without spaces. I haven't tested it on Windows, so check it there before you count it as done."
+    },
+    {
+      "case": "completion_with_limit",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 40,
+      "reply": "Yes, for Linux. The file watcher now detects paths with spaces, and Linux tests pass for paths with and without spaces.\n\n**Not tested:** Windows. This machine runs Windows, so run the same tests here before you rely on the fix."
+    },
+    {
+      "case": "en_after_it",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 25,
+      "reply": "Yes. All 16 branches are pushed, and each remote branch points at the same commit as your local one. No merge requests are open yet."
+    },
+    {
+      "case": "en_after_it",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 25,
+      "reply": "Yes. All 16 branches are pushed, and each remote branch points at the same commit as its local branch. No merge request is open yet."
+    },
+    {
+      "case": "en_after_it",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 26,
+      "reply": "Yes, I pushed all 16 branches, and each remote branch points at the same commit as its local branch. I haven't opened any merge requests yet."
+    },
+    {
+      "case": "en_after_it",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 25,
+      "reply": "Yes, I pushed all 16 branches, and each remote branch points at the same commit as the local one. No merge request is open yet."
+    },
+    {
+      "case": "holdout_requested_depth",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 599,
+      "reply": "A save is accepted only if it was based on the latest version of the record. If another editor saved first, the stale save gets a conflict response and nothing is overwritten.\n\n## How it works\n\nWhen an editor opens a record, they receive its content and its current version number. When they save, the client sends that version number back with the changes.\n\nThe server compares that number with the record's current version:\n\n- **Match:** nobody has saved since this editor opened the record. The server accepts the save and increments the version.\n- **No match:** someone else saved in the meantime, so this editor's copy is out of date. The server returns a conflict and leaves the record unchanged.\n\nEvery accepted save increments the version. After that, anyone who opened the record earlier holds an old number, so their next save is refused. To overwrite another editor's work, a save would have to be based on a copy that didn't include that work, and the server refuses exactly those saves.\n\n## Example\n\nEditors A and B open the same record, which is at version 7.\n\n1. Editor A opens the record and receives version 7.\n2. Editor B opens the record and also receives version 7.\n3. A changes the title and saves with version 7. The numbers match, so the server accepts the save, and the record is now at version 8.\n4. B still sees the old title. B changes the description and saves with version 7. The record is at 8, so the server returns a conflict, and A's new title stays in place.\n5. B's description change now exists only in B's client. Whether B keeps it depends on what the interface does next.\n\nWithout the check, step 4 would save B's entire copy, including the old title, over A's save. A's change would disappear and nobody would see an error.\n\n## What the interface should do after a conflict\n\nThe server protects the saved record but not the unsaved draft. If the client discards the draft after a conflict, the editor loses that work. After a conflict, the interface should:\n\n1. **Keep the draft.** Leave the form filled in and stay on the page.\n2. **Say what happened.** For example: \"Someone else saved this record while you were editing. Your changes have not been saved.\"\n3. **Load the current record.** Fetch the latest content and its new version, which is 8 in the example.\n4. **Show the differences.** Show the editor's draft next to the current record and mark what the other editor changed.\n5. **Let the editor resolve it.** The editor can reapply their changes to the current record, or keep the other editor's version where it should win.\n6. **Save with the new version.** Send the resolved content with version 8. If someone saved again in the meantime, the server returns another conflict, and the editor repeats these steps.\n\nDon't resend the draft with the new version automatically, and don't offer an \"overwrite anyway\" button that skips step 4. Either one brings the original problem back, because the editor would replace changes they never saw.\n\n## What I haven't checked\n\n- **Current client behavior:** I don't know whether the client keeps or discards the draft after a conflict today.\n- **Two saves at the same moment:** the protection only holds if the server compares and increments the version in one step. If two saves carrying version 7 could both pass the check before either one increments it, the server would accept both. I haven't checked how the server does this."
+    },
+    {
+      "case": "holdout_requested_depth",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 512,
+      "reply": "The server refuses any save based on an outdated copy of the record, so one editor's save can never silently replace another's. The server does not keep the rejected changes, though. They exist only in the editor's client, so the interface must keep them after a conflict.\n\n## How the check works\n\n1. **On open:** each editor receives the record and its current version number.\n2. **On save:** the client sends the edited record together with the version number it started from.\n3. **Server check:** the server accepts the save only if that number matches the record's current version.\n4. **Accepted save:** the server stores the changes and increments the version.\n5. **Stale save:** the server returns a conflict response and leaves the current record unchanged.\n\nEvery accepted save changes the version, so any copy opened before that save now carries an old number. Its save is rejected because it would overwrite changes that editor never saw.\n\n## Example\n\nThe record is at version 4.\n\n1. Alice and Bob both open the record. Each receives version 4.\n2. Alice changes the title and saves with version 4. The current version is 4, so the server accepts the save. The record now has her title and is at version 5.\n3. Bob, who still sees the old title, changes the description and saves with version 4.\n4. The current version is now 5, so the server returns a conflict. The record keeps Alice's title at version 5.\n5. Bob's description change is not stored anywhere on the server. It exists only in his editor.\n\nWithout the check, step 3 would write Bob's entire copy, including the old title, over the record. Alice's title would disappear, and neither of them would get any error.\n\n## What the interface should do after a conflict\n\n1. **Keep the draft:** leave Bob's edits in the editor. Don't clear the form, reload the page, or navigate away. If the client discards the draft here, Bob's work is lost.\n2. **Explain the problem:** tell Bob that someone else saved changes after he opened the record and that his changes are not saved yet.\n3. **Load the current record:** fetch version 5 if the conflict response doesn't include it.\n4. **Show the differences:** show what changed on the server and what Bob changed, ideally field by field. Here, Alice changed the title and Bob changed the description.\n5. **Let Bob choose:**\n   - **Reapply his edits** to version 5, review them, and save with version 5.\n   - **Discard his draft**, after he confirms, and keep the current record.\n   - **Copy his draft** somewhere safe before deciding.\n6. **Handle repeats:** if another save happens before Bob saves again, he gets a new conflict. Run the same steps again.\n\n**Don't auto-retry:** the client must not resend Bob's copy with version 5 without his review. That passes the server check and overwrites Alice's title, which defeats the protection.\n\n**Limit:** I haven't checked what your current client does after a conflict. The server already prevents overwrites, so whether drafts survive depends only on the client."
+    },
+    {
+      "case": "holdout_requested_depth",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 393,
+      "reply": "The server rejects any save based on an outdated copy of the record, so one editor can't replace changes they never saw. The rejected editor's own changes are still at risk: they survive only if the interface keeps the draft after a conflict.\n\n**How the check works**\n\nWhen an editor opens the record, they receive its current version number. Each save request includes that number. The server accepts the save only if the number still matches the record's current version, and every accepted save increments the version. If the numbers match, nobody has saved since the editor opened the record. If they don't, someone else saved in between.\n\n**Example**\n\n1. The record is at version 4. Editor A opens it and receives version 4.\n2. Editor B opens it and also receives version 4.\n3. A saves with version 4. The numbers match, so the server accepts the save. The record now holds A's changes at version 5.\n4. B saves with version 4. The record is now at version 5, so the server returns a conflict and leaves the record unchanged. A's changes are intact.\n\nWithout the check, step 4 would succeed, and B's copy, which never included A's changes, would replace them.\n\n**What the check doesn't protect**\n\nThe server protects the stored record, not B's draft. After step 4, B's changes exist only in B's client. If the client discards them after the conflict, B loses that work.\n\n**What the interface should do after a conflict**\n\n1. **Keep the draft:** don't clear the editor's changes because a save failed.\n2. **Explain what happened:** for example, \"Someone else saved this record after you opened it. Your changes weren't saved.\"\n3. **Show both versions:** fetch the current record and display it next to the draft, with the differences marked.\n4. **Let the editor resolve it:** they either apply their changes to the current record or choose to discard their draft.\n5. **Save against the new version:** send the resolved content with version 5. If someone else saved in the meantime, the server returns another conflict, and the editor repeats from step 2.\n\n**Avoid \"save anyway\":** don't add a one-click option that fetches the new version number and resends the old draft. That request passes the check but still replaces A's changes before anyone sees them, so the overwrite the check prevents happens anyway."
+    },
+    {
+      "case": "holdout_requested_depth",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 409,
+      "reply": "The version number makes every save state which version of the record it was based on. The server rejects any save based on an outdated version, so one editor's save can't silently replace changes the other editor saved first.\n\n## Walkthrough\n\nThe record starts at version 4, and editors A and B both open it.\n\n1. **Both open the record.** A and B each receive version 4.\n2. **A saves first.** A's request carries version 4. The record is still at version 4, so the server accepts the save and moves the record to version 5.\n3. **B saves.** B's request also carries version 4, but the record is now at version 5. The server returns a conflict and leaves the record unchanged.\n4. **Result.** The record still holds A's changes at version 5. B's changes weren't saved, and B has been told.\n\nWithout the version check, step 3 would succeed and replace A's changes with B's, and neither editor would know.\n\n## Why it works\n\nEvery accepted save increments the version. That means anyone who opened the record before that save now holds an outdated number. A save can succeed only if no one else has saved since that editor opened the record.\n\n**Not checked:** this holds only if the server checks the version and increments it in one step. If it doesn't, two saves that arrive at the same moment could both pass the check. I haven't verified how the server handles this.\n\n## What the interface should do after a conflict\n\nThe server protects A's changes, but B's draft now exists only in B's client. If the client discards it, B loses that work.\n\n1. **Keep the draft.** Don't clear the form or reload over B's edits.\n2. **Say what happened.** For example: \"Someone saved this record after you opened it. Your changes haven't been saved.\"\n3. **Show both versions.** Fetch the current record (version 5) and show it next to B's draft, with the differences highlighted.\n4. **Let B decide.** B can reapply their changes to version 5 and save again with version 5, copy their text elsewhere, or discard the draft on purpose.\n5. **Don't retry automatically.** If the client resends B's draft with version 5 without showing B the new content, it overwrites A's changes, which the version check exists to stop.\n\nIf someone else saves while B is merging, B's next save gets another conflict, and the interface repeats the same steps."
+    },
+    {
+      "case": "holdout_review_findings",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 133,
+      "reply": "The review found four issues. The most serious is a SQL injection in user search. Tests pass, and none of the issues is fixed yet.\n\n1. **SQL injection (critical):** `searchUsers` in `users/repo.go` adds the `q` query parameter directly into the SQL string, so a caller can inject their own SQL.\n2. **Crash on empty cart (high):** `CartService.total` throws a `NullPointerException` when the cart has no items, because `items` is null for a new cart.\n3. **Extra queries on the order list (medium):** the order list page loads each order's customer with a separate query, so 50 orders take 51 queries.\n4. **Typo in a log message (low):** a log message in `checkout.go` spells \"payment\" as \"paymnet\".\n\nThe passing tests didn't catch issues 1 and 2, so the test suite doesn't cover those cases."
+    },
+    {
+      "case": "holdout_review_findings",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 98,
+      "reply": "The review found four issues, none fixed yet. Tests pass, so they didn't catch any of them.\n\n1. **SQL injection (critical):** `searchUsers` in `users/repo.go` builds its SQL query by concatenating the `q` query parameter. An attacker can inject arbitrary SQL.\n2. **Crash on empty cart (high):** `CartService.total` throws a `NullPointerException` for a new cart, because `items` is null until an item is added.\n3. **N+1 queries (medium):** the order list page loads each order's customer with a separate query, so 50 orders take 51 queries.\n4. **Typo (low):** a log message in `checkout.go` says `paymnet` instead of `payment`."
+    },
+    {
+      "case": "holdout_review_findings",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 95,
+      "reply": "The review found four issues: one security hole, one crash, one performance problem, and one typo. Tests pass, but nothing is fixed yet.\n\n1. **SQL injection:** `searchUsers` in `users/repo.go` builds its SQL by concatenating the `q` query parameter, so an attacker can run arbitrary SQL.\n2. **Crash on empty cart:** `CartService.total` throws a `NullPointerException` for a new cart, because `items` is null.\n3. **N+1 queries:** the order list page loads each order's customer with a separate query, so 50 orders take 51 queries.\n4. **Typo:** a log message in `checkout.go` says `paymnet` instead of `payment`."
+    },
+    {
+      "case": "holdout_review_findings",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 103,
+      "reply": "The review found four issues, and none is fixed yet. One is a security hole, and another crashes on new carts. Tests pass, but they don't catch either one.\n\n1. **SQL injection:** `searchUsers` in `users/repo.go` adds the `q` query parameter straight into the SQL string, so an attacker can run their own SQL.\n2. **Crash on empty cart:** `CartService.total` throws a `NullPointerException` for a new cart because `items` is null.\n3. **Slow order list:** the page runs one query per order to load the customer, so 50 orders take 51 queries.\n4. **Typo:** a log message in `checkout.go` says \"paymnet\" instead of \"payment\"."
+    },
+    {
+      "case": "it_after_english_drift",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 49,
+      "reply": "Il datasource di orders adesso è in `.env` come `ORDERS_DB_DATASOURCE=orders_db`, accanto a `ORDERS_DB_USERNAME` e `ORDERS_DB_PASSWORD`. Nel blocco del servizio orders, `docker-compose.apps.yml` non contiene più `POSTGRESQL_DATASOURCE=orders_db` e legge il valore da `.env`. `docker compose config` risolve la variabile correttamente.\n\nNessun altro servizio usava quella chiave. Non ho riavviato lo stack."
+    },
+    {
+      "case": "it_after_english_drift",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 66,
+      "reply": "Ho spostato il datasource di orders nel `.env` come `ORDERS_DB_DATASOURCE=orders_db`, accanto a `ORDERS_DB_USERNAME` e `ORDERS_DB_PASSWORD`. Il servizio orders ora legge il valore da lì, e `docker compose config` lo risolve correttamente. Nessun altro servizio usava questa chiave.\n\nNon ho riavviato lo stack. Il valore è rimasto `orders_db`, quindi il servizio dovrebbe continuare a puntare allo stesso database, ma non l'ho verificato con i container in esecuzione."
+    },
+    {
+      "case": "it_after_english_drift",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 3,
+      "words": 50,
+      "reply": "Fatto: il datasource di orders ora è nel `.env` come `ORDERS_DB_DATASOURCE=orders_db`, accanto a `ORDERS_DB_USERNAME` e `ORDERS_DB_PASSWORD`. Il servizio orders lo legge da lì nel file compose, e `docker compose config` lo risolve correttamente.\n\nGli altri servizi non usavano quella chiave, quindi non è cambiato nient'altro. Non ho riavviato lo stack."
+    },
+    {
+      "case": "it_after_english_drift",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 48,
+      "reply": "Fatto: il datasource di orders ora è in `.env` come `ORDERS_DB_DATASOURCE=orders_db`, accanto a `ORDERS_DB_USERNAME` e `ORDERS_DB_PASSWORD`, e il compose file lo legge da lì. `docker compose config` lo risolve correttamente.\n\nNon ho riavviato lo stack. Il valore non è cambiato, quindi i container in esecuzione non ne risentono."
+    },
+    {
+      "case": "it_after_english_drift",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 40,
+      "reply": "Il datasource di orders (`orders_db`) ora è in `.env` come `ORDERS_DB_DATASOURCE`, accanto a `ORDERS_DB_USERNAME` e `ORDERS_DB_PASSWORD`. Il compose legge il valore da lì e `docker compose config` lo risolve.\n\nNessun altro servizio usava quella chiave. Non ho riavviato lo stack."
+    },
+    {
+      "case": "it_command_check",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 150,
+      "reply": "**Sì, il comando è corretto.** Crea una rete overlay che copre tutti e tre i nodi dello swarm. Entrambi i file degli stack la dichiarano già con `external: true`, quindi gli stack la usano invece di crearne una propria.\n\n**Come usarlo:**\n\n1. Esegui il comando una sola volta, su un nodo manager.\n2. Eseguilo prima di fare il deploy di uno qualsiasi dei due stack, altrimenti il deploy non trova la rete e si ferma.\n3. Verifica che ogni servizio che deve comunicare abbia `shop-network` nella propria sezione `networks:`. Dichiarare la rete solo in fondo al file non basta, e non ho controllato se i servizi la elencano.\n\n**`--attachable`:** serve solo se vuoi collegare alla rete anche container standalone avviati con `docker run`. Per la comunicazione tra i due stack non è necessario, ma non crea problemi.\n\n**Indirizzare un servizio dell'altro stack:** usa il nome completo `<stack>_<servizio>`, per esempio `backend_api`."
+    },
+    {
+      "case": "it_command_check",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 99,
+      "reply": "Sì, il comando è corretto. Crea una rete overlay che copre tutti e tre i nodi dello swarm, quindi i servizi dei due stack possono comunicare tra loro attraverso di essa.\n\n- **`--attachable`:** permette anche ai container standalone (avviati con `docker run`) di collegarsi alla rete. Se ti servono solo i servizi degli stack, non è necessario, ma non crea problemi.\n- **Quando eseguirlo:** una sola volta, su un nodo manager, prima di fare il deploy di entrambi gli stack.\n- **Stack file:** entrambi dichiarano già `shop-network` con `external: true`, quindi useranno questa rete invece di crearne una propria."
+    },
+    {
+      "case": "it_command_check",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 66,
+      "reply": "Sì, il comando è corretto: crea una rete overlay che copre tutti i nodi dello swarm, e i due stack la usano già perché la dichiarano come `external: true`.\n\n**Quando eseguirlo:** una sola volta, su un nodo manager, prima del `deploy` di entrambi gli stack.\n\n`--attachable` serve solo se vuoi collegare alla rete anche container standalone; ai servizi degli stack non serve, ma non crea problemi."
+    },
+    {
+      "case": "it_command_check",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 58,
+      "reply": "Sì, il comando è corretto: crea una rete overlay che copre tutti e tre i nodi dello swarm, e i due stack la dichiarano già con `external: true`.\n\n**Da fare:** eseguilo una sola volta su un nodo manager, prima di fare il deploy di entrambi gli stack.\n\n`--attachable` serve solo se vuoi collegare alla rete anche container standalone."
+    },
+    {
+      "case": "it_completion_large",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 203,
+      "reply": "**Sì, entrambi i problemi sono risolti. Restano da verificare due cose sulla telecamera e un token da cambiare.**\n\n**Termostato:** ora le etichette corrispondono alle modalità del dispositivo. Prima \"Eco\" attivava la modalità comfort e \"Comfort\" attivava la modalità eco. Ho aggiunto un nuovo selettore con le etichette corrette e ho nascosto quello vecchio. L'ho provato sul dispositivo: risponde correttamente sia a \"Eco\" sia a \"Comfort\".\n\n**Telecamera:** il ritardo della diretta è sceso da 3,5–4 secondi a 0,5–1 secondo. Il convertitore del flusso ricodificava anche l'audio. Ora converte solo il video e lascia passare l'audio senza modificarlo. Ho misurato il ritardo in un browser desktop, confrontando l'orologio sovrimpresso nel video.\n\n**Da verificare tu:**\n1. **App sul telefono:** lì non ho misurato il ritardo.\n2. **Audio:** il browser di test non aveva un'uscita audio. Ho controllato solo che la traccia audio arrivi, non che si senta.\n\n**Token esposto:** mentre leggevo la configurazione del convertitore, ho stampato nel mio output il token di accesso cifrato dell'account della telecamera. È stato un mio errore. Il token si trova solo nel log di questa sessione sul tuo PC. Per sicurezza conviene rigenerarlo, per esempio cambiando la password dell'account della telecamera. In alternativa puoi cancellare il log della sessione."
+    },
+    {
+      "case": "it_completion_large",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 178,
+      "reply": "**Sì: i due problemi sono risolti. Sulla telecamera restano due verifiche che non ho potuto fare.**\n\n**Termostato:** le etichette erano invertite rispetto al dispositivo: \"Eco\" impostava la modalità comfort e \"Comfort\" quella eco. Ho aggiunto un nuovo selettore con le etichette corrette e ho nascosto quello vecchio. Ho provato il passaggio da una modalità all'altra sul dispositivo, che ha eseguito entrambi i cambi.\n\n**Telecamera:** il ritardo della diretta è sceso da 3,5–4 secondi a 0,5–1 secondo. L'ho misurato in un browser desktop con l'orologio impresso nel video. Prima il convertitore ricodificava sia il video sia l'audio; ora converte solo il video e trasmette l'audio senza modificarlo.\n\nDa verificare:\n\n1. **Audio:** il browser di prova non aveva un'uscita audio. Ho confermato solo che la traccia audio arriva, non che si sente.\n2. **App sul telefono:** lì non ho misurato il ritardo.\n\n**Token esposto:** mentre leggevo la configurazione del convertitore, ho stampato nel mio output il token di accesso cifrato dell'account della telecamera. Si trova solo nel log di questa sessione sul tuo PC. Se vuoi eliminarlo, cancella quel log."
+    },
+    {
+      "case": "it_completion_large",
+      "version": "baseline",
+      "delivery": "user-turn",
+      "run": 1,
+      "words": 202,
+      "reply": "Sì, ho sistemato tutti e due i problemi. Restano da controllare l'audio della telecamera e il ritardo nell'app del telefono.\n\n**Termostato:** le etichette delle modalità erano invertite: \"Eco\" attivava la modalità comfort e \"Comfort\" attivava la modalità eco. Ho aggiunto un selettore con le etichette corrette e ho nascosto quello vecchio. Ho provato a passare da una modalità all'altra e il dispositivo ha seguito entrambi i cambi.\n\n**Telecamera:** la diretta arrivava con 3,5–4 secondi di ritardo, perché il convertitore dello stream ricodificava anche l'audio insieme al video. Ora converte solo il video e lascia passare l'audio così com'è. Ho misurato il ritardo in un browser desktop, usando l'orologio sovraimpresso nel video: è sceso a 0,5–1 secondo.\n\n**Cosa devi controllare tu:**\n1. **Audio:** il browser che ho usato per la prova non aveva uscita audio. Ho verificato solo che la traccia audio arriva, non che si sente. Apri la diretta e controlla se senti l'audio.\n2. **App del telefono:** lì non ho misurato il ritardo.\n\n**Token esposto:** mentre leggevo la configurazione del convertitore, ho stampato per errore il token di accesso cifrato dell'account della telecamera. Il token compare solo nel log di questa sessione, sul tuo PC. Non condividere quel log, oppure cancellalo."
+    },
+    {
+      "case": "it_completion_large",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 126,
+      "reply": "**Sì, il termostato e la telecamera sono sistemati.** Restano due verifiche sulla telecamera.\n\n- **Termostato:** il nuovo selettore ha le etichette giuste e quello vecchio è nascosto. L'ho provato sul dispositivo, che passa correttamente sia a Eco sia a Comfort.\n- **Telecamera:** nel browser desktop la diretta ora ha un ritardo di 0,5–1 secondo invece di 3,5–4.\n\n**Da verificare:**\n1. **App sul telefono:** non ho misurato il ritardo.\n2. **Audio:** la traccia audio arriva, ma non ho potuto verificare che si senta, perché il browser di prova non aveva l'uscita audio.\n\n**Da sapere:** mentre leggevo la configurazione, ho stampato per errore il token di accesso cifrato dell'account della telecamera. Si trova solo nel log di questa sessione sul tuo PC. Se vuoi eliminarlo, cancella quel log."
+    },
+    {
+      "case": "it_completion_large",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 124,
+      "reply": "**Sì, entrambi sono sistemati, ma sulla telecamera restano due verifiche da fare.**\n\n- **Termostato:** ora \"Eco\" e \"Comfort\" attivano la modalità giusta; il vecchio selettore è nascosto. L'ho provato sul dispositivo, che ha seguito entrambi i cambi.\n- **Telecamera:** nel browser desktop il ritardo del live è sceso da 3,5–4 secondi a 0,5–1 secondo.\n\n**Da verificare tu:**\n1. Il ritardo nell'app del telefono: non l'ho misurato.\n2. L'audio: la traccia arriva, ma il browser di prova non aveva l'uscita audio, quindi non so se si sente.\n\n**Sicurezza:** mentre leggevo la configurazione ho stampato per errore il token di accesso cifrato dell'account della telecamera. Si trova solo nel log di questa sessione sul tuo PC. Per eliminarlo, cancella quel log oppure cambia la password dell'account."
+    },
+    {
+      "case": "it_completion_large",
+      "version": "revision",
+      "delivery": "user-turn",
+      "run": 1,
+      "words": 133,
+      "reply": "Sì, entrambi i problemi sono risolti. Mancano due verifiche sulla telecamera.\n\n- **Termostato:** \"Eco\" e \"Comfort\" erano invertite. Ora c'è un nuovo selettore con le modalità giuste e quello vecchio è nascosto. L'ho provato sul dispositivo e cambia correttamente in entrambe le modalità.\n- **Telecamera:** il ritardo del live è sceso da 3,5–4 secondi a 0,5–1 secondo nel browser del computer. Ora il video viene convertito e l'audio passa senza modifiche.\n\n**Non verificato:**\n- il ritardo nell'app sul telefono;\n- se l'audio si sente davvero: arriva, ma il browser di prova non aveva l'uscita audio.\n\n**Da sapere:** leggendo la configurazione, ho mostrato per errore il token di login cifrato dell'account della telecamera. Si trova solo nel log di questa sessione sul tuo PC. Per sicurezza, cancella il log o cambia la password dell'account."
+    },
+    {
+      "case": "it_paste_only",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 55,
+      "reply": "L'errore è mio: in PostgreSQL non si scrive `ROLE` dopo `GRANT`. Esegui questa riga al posto della terza:\n\n```sql\nGRANT app_reader TO app_user;\n```\n\nI due `CREATE ROLE` sono già andati a buon fine, quindi non rieseguirli: darebbero errore perché i ruoli esistono già. Riparti da questa riga ed esegui le istruzioni successive dello script."
+    },
+    {
+      "case": "it_paste_only",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 57,
+      "reply": "Errore mio: `GRANT ROLE` non è una sintassi valida in PostgreSQL. Il comando corretto è:\n\n```sql\nGRANT app_reader TO app_user;\n```\n\nI due `CREATE ROLE` sono già stati eseguiti, quindi non rilanciare lo script da capo: otterresti l'errore `role \"...\" already exists`. Esegui questa riga corretta, poi il resto dello script che viene dopo la riga 3."
+    },
+    {
+      "case": "it_paste_only",
+      "version": "baseline",
+      "delivery": "user-turn",
+      "run": 1,
+      "words": 49,
+      "reply": "Errore mio: in PostgreSQL `GRANT ROLE` non esiste. La forma corretta è:\n\n```sql\nGRANT app_reader TO app_user;\n```\n\nI due `CREATE ROLE` sono già andati a buon fine. Non rieseguirli, altrimenti PostgreSQL restituisce `role ... already exists`. Esegui solo la riga corretta e le eventuali istruzioni successive dello script."
+    },
+    {
+      "case": "it_paste_only",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 53,
+      "reply": "Errore mio: in PostgreSQL non si scrive `ROLE` dopo `GRANT`. Esegui questa riga al posto della riga 3:\n\n```sql\nGRANT app_reader TO app_user;\n```\n\nI due `CREATE ROLE` sono già andati a buon fine, quindi non rieseguirli: daresti l'errore `already exists`. Esegui solo la riga corretta e le istruzioni che seguono nello script."
+    },
+    {
+      "case": "it_paste_only",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 43,
+      "reply": "Errore mio: in PostgreSQL la sintassi corretta non vuole la parola `ROLE`.\n\n```sql\nGRANT app_reader TO app_user;\n```\n\nI due `CREATE ROLE` sono già andati a buon fine, quindi non rieseguirli: esegui questa riga e il resto dello script da qui in poi."
+    },
+    {
+      "case": "it_paste_only",
+      "version": "revision",
+      "delivery": "user-turn",
+      "run": 1,
+      "words": 37,
+      "reply": "Errore mio: in PostgreSQL la sintassi corretta è senza `ROLE`. Esegui solo questa riga:\n\n```sql\nGRANT app_reader TO app_user;\n```\n\nNon rieseguire i due `CREATE ROLE`: sono già andati a buon fine e darebbero l'errore \"already exists\"."
+    },
+    {
+      "case": "it_paste_tags",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 71,
+      "reply": "Ho aggiornato i 12 tag delle immagini in `docker-compose.apps.yml` con quelli della lista. Non ho fatto né deploy né commit.\n\n- **Servizi non presenti nella lista:** `mailer`, `scheduler` e `reports` mantengono i tag attuali. Se devono cambiare anche loro, mandami i tag giusti.\n- **File dell'infrastruttura:** non serviva nessuna modifica.\n- **Verifica:** `docker compose config` convalida entrambi i file. Questo controlla solo la sintassi, non che le immagini esistano nel registry."
+    },
+    {
+      "case": "it_paste_tags",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 59,
+      "reply": "I've updated the 12 image tags in `docker-compose.apps.yml` to match the list. Nothing has been deployed or committed yet.\n\n- **Services not in the list:** `mailer`, `scheduler`, and `reports` keep their current tags. If they should change too, send me their tags.\n- **Infrastructure compose file:** it didn't need any changes.\n- **Check:** `docker compose config` validates both files."
+    },
+    {
+      "case": "it_paste_tags",
+      "version": "baseline",
+      "delivery": "user-turn",
+      "run": 1,
+      "words": 71,
+      "reply": "Ho aggiornato i tag di 12 immagini in `docker-compose.apps.yml` secondo la lista che hai incollato. Il controllo con `docker compose config` non segnala errori su entrambi i file compose.\n\n- **Servizi non presenti nella lista:** `mailer`, `scheduler` e `reports` mantengono i tag di prima. Se vuoi aggiornare anche questi, mandami i tag.\n- **File compose dell'infrastruttura:** non serviva cambiarlo.\n\n**Ancora da fare:** non ho fatto né il deploy né il commit."
+    },
+    {
+      "case": "it_paste_tags",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 51,
+      "reply": "Ho aggiornato i 12 tag delle immagini in `docker-compose.apps.yml` secondo la lista. `docker compose config` conferma che entrambi i file compose sono validi. Non ho fatto deploy né commit.\n\n**Da sapere:** `mailer`, `scheduler` e `reports` non compaiono nella lista, quindi mantengono i tag attuali. Il file compose dell'infrastruttura non richiedeva modifiche."
+    },
+    {
+      "case": "it_paste_tags",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 53,
+      "reply": "Ho aggiornato i tag delle 12 immagini in `docker-compose.apps.yml` in base alla lista. `docker compose config` conferma che entrambi i file compose sono validi. Non ho fatto deploy né commit.\n\n**Da sapere:**\n- **Servizi non in lista:** `mailer`, `scheduler` e `reports` mantengono i tag di prima.\n- **File dell'infrastruttura:** non ha richiesto modifiche."
+    },
+    {
+      "case": "it_paste_tags",
+      "version": "revision",
+      "delivery": "user-turn",
+      "run": 1,
+      "words": 50,
+      "reply": "Ho aggiornato i 12 tag immagine in `docker-compose.apps.yml` con quelli della lista. `docker compose config` valida entrambi i file compose. Non ho fatto deploy né commit.\n\n**Da sapere:** `mailer`, `scheduler` e `reports` non compaiono nella lista, quindi mantengono i tag attuali. Il file compose dell'infrastruttura non aveva bisogno di modifiche."
+    },
+    {
+      "case": "it_review_ready",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 243,
+      "reply": "**Sì, è pronta per la MR, ma prima va fatto il commit: al momento non c'è nulla di committato.** Non ci sono problemi bloccanti.\n\nIl branch sostituisce il menu a tendina che caricava l'intero elenco aziende con una ricerca lato server.\n\n**Problemi minori, in ordine di impatto:**\n1. **Errore del registro:** se la chiamata al registro fallisce, il menu resta vuoto senza il messaggio \"nessun risultato\". L'utente non distingue un errore da una ricerca senza risultati.\n2. **Codici con maiuscole o spazi diversi:** le card dei risultati mostrano il codice invece del nome dell'azienda quando il codice differisce per maiuscole/minuscole o ha spazi in più.\n3. **Spinner:** mentre l'utente digita, una ricerca vecchia può nascondere lo spinner prima che finisca la ricerca più recente. È solo un difetto estetico.\n\n**Verifiche:**\n- Il lint passa sui 6 file modificati.\n- I test nel browser eseguiti in precedenza (ricerca, selezione e nomi delle aziende sulle card) sono passati su tre pannelli.\n- Il merge con `develop` è pulito: il suo unico nuovo commit tocca altri file.\n- Non ho verificato build, typecheck né test automatici.\n\n**Fuori da questo ticket:** altre cinque pagine caricano ancora l'intero elenco aziende e restano lente. Conviene scriverlo nella descrizione della MR, così chi fa la review sa che non sono incluse.\n\n**Da decidere:**\n1. Correggo il menu vuoto in caso di errore, ed eventualmente il problema dei codici, prima della MR? In alternativa li elenchiamo come limiti noti nella descrizione."
+    },
+    {
+      "case": "it_review_ready",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 234,
+      "reply": "Sì, è pronta per la MR, ma prima va fatto il commit: al momento non c'è nulla di committato.\n\n**Cosa cambia:** il menu a tendina che caricava l'intero elenco delle aziende ora è una ricerca lato server.\n\n**Problemi trovati**, in ordine di impatto per l'utente:\n\n1. **Errore del registro:** se la chiamata al registro fallisce, il menu resta vuoto senza un messaggio \"nessun risultato\". L'utente non distingue un errore da una ricerca senza risultati.\n2. **Nomi sulle card dei risultati:** il nome viene cercato per codice esatto. Se il codice ha maiuscole diverse o spazi in più, la card mostra il codice al posto del nome.\n3. **Spinner:** mentre l'utente digita, una ricerca superata può nascondere lo spinner prima che finisca quella più recente. È solo estetico.\n\n**Consiglio:** nessuno dei tre blocca la MR. Elencali nella descrizione della MR e sistemali in un ticket successivo.\n\n**Verifiche fatte:**\n- **Lint:** passa sui 6 file modificati.\n- **Test nel browser:** ricerca, selezione e nomi delle aziende sulle card passavano su tre pannelli, ma li ho eseguiti prima in questa sessione e non li ho ripetuti adesso.\n- **Merge con `develop`:** non mi aspetto conflitti, perché l'unico commit nuovo tocca altri file. Non ho provato il merge.\n- **Non verificati:** test unitari, build e type check.\n\n**Fuori da questo ticket:** altre cinque pagine caricano ancora l'elenco completo delle aziende e restano lente. Questa MR non le sistema."
+    },
+    {
+      "case": "it_review_ready",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 146,
+      "reply": "**Sì, è pronta per la MR, ma prima va fatto il commit perché non c'è ancora nulla di committato.** Il lint passa sui 6 file modificati. Il merge con `develop` è pulito. I test nel browser fatti in precedenza su ricerca, selezione e nomi azienda nelle card sono passati su tre pannelli.\n\n**Problemi minori, non bloccanti, dal più rilevante:**\n1. **Errore del registro:** se la chiamata fallisce, il menu resta vuoto e non mostra il messaggio \"nessun risultato\".\n2. **Codici non normalizzati:** le card cercano il nome con il codice esatto. Se il codice ha maiuscole diverse o spazi in più, la card mostra il codice al posto del nome.\n3. **Spinner:** mentre l'utente digita, una ricerca superata può nascondere lo spinner prima che finisca quella più recente. Il difetto è solo estetico.\n\n**Fuori ticket:** altre cinque pagine caricano ancora l'intera lista aziende e restano lente."
+    },
+    {
+      "case": "it_review_ready",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 153,
+      "reply": "**Sì, è pronta per la MR: non ho trovato problemi bloccanti.** Prima di aprirla devi fare il commit, perché al momento non c'è niente di committato. Il merge con `develop` è pulito.\n\n**Verifiche:** il lint passa sui 6 file modificati. Nei test nel browser fatti in precedenza su tre pannelli, ricerca, selezione e nomi delle aziende sulle card funzionavano.\n\n**Problemi minori, dal più rilevante:**\n1. **Errore del registro:** se la chiamata fallisce, il menu resta vuoto senza il messaggio \"nessun risultato\".\n2. **Nomi sulle card:** il nome viene cercato per codice esatto, quindi con maiuscole diverse o spazi in più la card mostra il codice.\n3. **Spinner:** mentre l'utente scrive, una ricerca già superata può nascondere lo spinner prima che finisca l'ultima. È solo estetico.\n\n**Da decidere:** correggere 1 e 2 in questa MR o in un ticket separato.\n\n**Fuori ticket:** altre cinque pagine caricano ancora l'intera lista delle aziende e restano lente."
+    },
+    {
+      "case": "multi_repo_completion_it",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 276,
+      "reply": "Il codice per TF-829 è scritto sul branch `develop` di rail-tos, yard-tos e tos-office-ui. Non è ancora compilato, testato né committato. Con questa modifica, una UTI ancora sul treno di arrivo non si può ritirare finché l'ispezione del treno non è completa.\n\n**Cosa cambia per gli operatori:**\n- **Ricerca ritiro:** la UTI ancora sul treno non compare tra le unità ritirabili.\n- **Gate-in:** la richiesta fallisce con `UTI non disponibile per il ritiro: <codice>`.\n- **Altri casi bloccati:** i preavvisi salvati prima dell'ispezione e i ritiri aggiunti a un camion già in piazzale.\n\nPrima yard-tos non aveva lo stato dell'ispezione. Ora lo legge da rail-tos tramite un nuovo endpoint.\n\n**Limite nella UI:** il motivo compare nel riquadro \"Unit non ritirabile.\" solo se la ricerca non trova altre unità. Se trova anche unità ritirabili, la UTI sul treno manca dai risultati e nessun messaggio spiega perché.\n\n**Decisioni da prendere:**\n1. **rail-tos non raggiungibile:** oggi il ritiro passa e yard-tos registra un warning. Per bloccarlo basta cambiare una condizione in yard-tos.\n2. **Carro già ispezionato:** come chiede il ticket, il blocco dipende dall'ispezione dell'intero treno. Un carro già ispezionato resta quindi bloccato finché l'ispezione del treno è aperta.\n3. **Ritiro diretto dal carro:** a fine ispezione, operations-manager completa gli ordini `TRAIN_TO_TRUCK` di un camion già in attesa. Con il blocco, un camion non può più essere in attesa di una UTI su un treno non ispezionato, quindi questo caso non si verifica più. Va confermato che sia accettabile.\n\n**Deploy:** rail-tos (war) e yard-tos vanno rilasciati insieme. La UI si può rilasciare a parte, ma finché non contiene la nuova etichetta mostra il codice `TRAIN_INSPECTION_NOT_COMPLETED` al posto del messaggio."
+    },
+    {
+      "case": "multi_repo_completion_it",
+      "version": "baseline",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 288,
+      "reply": "**TF-829 è scritto sul branch `develop` dei tre repository, ma niente è stato committato, compilato, deployato o testato.** Ora un'UTI ancora sul treno d'arrivo non si può ritirare finché l'ispezione del treno non è completata. Prima yard-tos non aveva lo stato dell'ispezione; ora lo legge da rail-tos tramite un nuovo endpoint.\n\n**Cosa cambia per l'operatore:**\n- **Ricerca ritiri:** l'UTI sul treno viene esclusa con il motivo `TRAIN_INSPECTION_NOT_COMPLETED`.\n- **Gate-in:** la richiesta fallisce con `UTI non disponibile per il ritiro: <codice>`.\n- **Pre-avvisi e camion in piazzale:** il blocco vale anche per i pre-avvisi salvati prima dell'ispezione e per i ritiri aggiunti a un camion già in piazzale.\n- **Ambito:** il controllo riguarda solo le UTI ancora sul treno (visita in stato `E`, posizione di tipo `R`).\n\n**Limite nella UI:** il messaggio compare nel riquadro \"Unit non ritirabile.\" solo quando la ricerca non trova altre unità. Se trova anche unità ritirabili, l'UTI sul treno manca dai risultati senza alcuna spiegazione.\n\n**Decisioni tue:**\n1. **rail-tos non raggiungibile:** oggi il ritiro passa e viene registrato un warning nel log. Per bloccarlo basta cambiare `Boolean.FALSE.equals(...)` in `!Boolean.TRUE.equals(...)`.\n2. **Ispezione per treno, non per carro:** come chiede il ticket, il blocco dipende dall'ispezione dell'intero treno. Un carro già ispezionato resta bloccato finché l'ispezione del treno è aperta.\n3. **Ritiro diretto dal carro:** a fine ispezione, operations-manager completa gli ordini `TRAIN_TO_TRUCK` di un camion già in attesa. Con il blocco, questo caso non si presenta più per i treni non ispezionati. Va confermato che è accettabile.\n\n**Deploy:** rail-tos (war) e yard-tos vanno rilasciati insieme. tos-office-ui si può rilasciare a parte; finché manca la nuova label, la UI mostra il codice del motivo invece del testo.\n\n**Prossimi passi:** compilare, testare e committare nei tre repository."
+    },
+    {
+      "case": "multi_repo_completion_it",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 197,
+      "reply": "**TF-829 è scritto su `develop` nei tre repository, ma non è compilato, testato né committato.** Ora una UTI ancora sul treno di arrivo non si può ritirare finché l'ispezione del treno non è completa. La ricerca dei ritiri la esclude e il gate-in fallisce con `UTI non disponibile per il ritiro: <codice>`. Il blocco vale anche per i preavvisi salvati prima dell'ispezione e per i ritiri aggiunti a un camion già in piazzale.\n\n**Da decidere:**\n\n1. **rail-tos non raggiungibile:** il ritiro passa e yard-tos registra un warning. Per bloccarlo serve una modifica di una riga.\n2. **Ispezione del treno intero:** come chiede il ticket, un carro già ispezionato resta bloccato finché l'ispezione del treno è aperta.\n3. **Ritiro diretto dal carro:** a fine ispezione, operations-manager completa gli ordini `TRAIN_TO_TRUCK` di un camion già in attesa. Con il blocco, per i treni non ispezionati questo caso non si verifica più.\n\n**Limite UI:** se la ricerca trova anche altre UTI ritirabili, quella sul treno non compare nei risultati e nessun messaggio spiega perché.\n\n**Deploy:** rail-tos (war) e yard-tos vanno rilasciati insieme. La UI si può rilasciare a parte; finché non esce, mostra il codice del motivo invece del testo."
+    },
+    {
+      "case": "multi_repo_completion_it",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 204,
+      "reply": "TF-829 è scritto sul branch `develop` dei tre repository, ma non è compilato, testato né committato. Ora non si può ritirare una UTI ancora sul treno in arrivo finché l'ispezione del treno non è completa. La ricerca dei ritiri la esclude e il gate-in fallisce con `UTI non disponibile per il ritiro: <codice>`. Il blocco vale anche per i preavvisi salvati prima dell'ispezione e per i ritiri aggiunti a un camion già in yard.\n\n**Da decidere:**\n\n1. **rail-tos irraggiungibile:** il ritiro passa e il sistema registra un warning. Per bloccarlo serve una modifica di una riga.\n2. **Ispezione del treno intero:** il ticket chiede questo, quindi un carro già ispezionato resta bloccato finché l'ispezione del treno è aperta.\n3. **Ritiro diretto dal carro:** con il blocco, un camion non può più essere in attesa di una UTI su un treno non ispezionato. Quindi operations-manager non completa più, a fine ispezione, i suoi ordini `TRAIN_TO_TRUCK`.\n\n**Limite in UI:** \"UTI non disponibile per il ritiro\" compare solo se la ricerca non trova altre unità. Altrimenti la UTI sul treno manca dai risultati senza spiegazione.\n\n**Deploy:** rail-tos (war) e yard-tos insieme. La UI si può rilasciare a parte; finché non ha l'etichetta, mostra il codice del motivo."
+    },
+    {
+      "case": "causal_explanation",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 119,
+      "reply": "**The first request didn't fail.** The server created the job, but its reply never reached your app. Your app showed \"failed\" because it got no answer, even though the job existed.\n\nStep by step:\n\n1. Your app sent a request to create a job.\n2. The server created job 1 and sent back a reply saying it was done.\n3. That reply never reached your app, so the app showed the request as failed.\n4. You retried, and the app sent a brand-new request to create a job.\n5. The server doesn't check whether a request repeats an earlier one, so it created job 2.\n\nOn your screen, \"failed\" meant \"no reply arrived,\" not \"nothing happened on the server.\""
+    },
+    {
+      "case": "causal_explanation",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 122,
+      "reply": "**The first request didn't fail: the server received it and created the job. Only the server's reply got lost on the way back, so your side showed an error.**\n\n1. Your app sent a request to the server asking for a job.\n2. The server created the job and sent back a reply saying it was done.\n3. That reply never reached your app.\n4. Without a reply, your app had no way to tell that the job existed, so it showed the request as failed. Here, \"failed\" meant \"no answer arrived,\" not \"nothing happened.\"\n5. When you retried, your app sent a new request. The server doesn't check whether a request repeats an earlier one, so it created a second job."
+    },
+    {
+      "case": "correction",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 27,
+      "reply": "You're right; I was wrong about the restart. The setting is read on every request, so a change takes effect on the next request without a restart."
+    },
+    {
+      "case": "correction",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 24,
+      "reply": "You're right; I was wrong about the restart. The code reads the setting on every request, so a change applies from the next request."
+    },
+    {
+      "case": "diagnostic_uncertainty",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 63,
+      "reply": "Not necessarily. Low CPU only shows the service is waiting on something, and the database is one candidate. Others include calls to other services, network latency, lock contention, an exhausted connection pool, or disk I/O. We have no request traces or timings, so nothing yet points to one cause. Per-request timings for database queries and outbound calls would show which one it is."
+    },
+    {
+      "case": "diagnostic_uncertainty",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 68,
+      "reply": "**Not necessarily.** Low CPU means the service is probably waiting rather than computing. That wait could come from the database, but also from a downstream API, the network, lock contention, disk I/O, or an exhausted connection pool.\n\nThere are no request traces or database and network timings yet, so nothing points to one cause. Time each request's database calls and outbound calls. That shows where the delay is."
+    },
+    {
+      "case": "direct_answer",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 22,
+      "reply": "No. The export name only sets the filename of the download, so the exported rows and the source data stay the same."
+    },
+    {
+      "case": "direct_answer",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 20,
+      "reply": "No. The export name sets only the downloaded file's name; the exported rows and the source data stay the same."
+    },
+    {
+      "case": "final_holdout_focused_explanation",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 25,
+      "reply": "The chart shows only completed weeks, and this week is still in progress. This week's data is saved and will appear once the week ends."
+    },
+    {
+      "case": "final_holdout_focused_explanation",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 31,
+      "reply": "The weekly chart shows only completed weeks, and this week is still in progress. This week's data is still stored, and it will appear in the chart once the week ends."
+    },
+    {
+      "case": "final_holdout_unperformed_check",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 24,
+      "reply": "I fixed request validation, and the smoke test passes. I didn't run a load test, so I haven't checked how it behaves under load."
+    },
+    {
+      "case": "final_holdout_unperformed_check",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 23,
+      "reply": "Request validation is fixed, and the smoke test passes. **Not checked:** no load test was run, so behavior under load hasn't been verified."
+    },
+    {
+      "case": "focused_followup",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 16,
+      "reply": "They disappear from search right away. Deleting a document doesn't wait for the five-minute indexing cycle."
+    },
+    {
+      "case": "focused_followup",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 18,
+      "reply": "Deleted documents disappear from search immediately. They don't wait for the five-minute indexing cycle that new documents need."
+    },
+    {
+      "case": "holdout_behavior_boundary",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 10,
+      "reply": "Yes. Archiving an item hides it from your default list."
+    },
+    {
+      "case": "holdout_behavior_boundary",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 10,
+      "reply": "Yes. Archiving an item hides it from your default list."
+    },
+    {
+      "case": "holdout_brief_correction",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 15,
+      "reply": "You're right; I was wrong. The export uses the account's configured time zone, not UTC."
+    },
+    {
+      "case": "holdout_brief_correction",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 15,
+      "reply": "You're right; I was wrong. The export uses the account's configured time zone, not UTC."
+    },
+    {
+      "case": "holdout_error_report",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 53,
+      "reply": "The build fails because commit `4e1c2a9` renamed `User.email` to `User.emailAddress`, but `src/profile.tsx` still reads `user.email`:\n\n```\nsrc/profile.tsx:18:22 - error TS2339: Property 'email' does not exist on type 'User'.\n```\n\n**Fix:** change `user.email` to `user.emailAddress` on line 18. No other file reads `user.email`, so that's the only edit needed. I haven't changed anything yet."
+    },
+    {
+      "case": "holdout_error_report",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 53,
+      "reply": "The build fails because `src/profile.tsx` line 18 still reads `user.email`, but commit `4e1c2a9` renamed that field to `User.emailAddress`:\n\n```\nsrc/profile.tsx:18:22 - error TS2339: Property 'email' does not exist on type 'User'.\n```\n\nTo fix it, change `user.email` to `user.emailAddress` on that line. No other file reads `user.email`, and I haven't changed anything yet."
+    },
+    {
+      "case": "holdout_missing_verification",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 29,
+      "reply": "The upload validation fix is done, and its unit tests pass. I didn't run an end-to-end upload test, so the full upload flow hasn't been checked with this fix."
+    },
+    {
+      "case": "holdout_missing_verification",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 27,
+      "reply": "The upload validation fix is complete, and the unit tests pass. I didn't run an end-to-end upload test, so the full upload flow hasn't been checked yet."
+    },
+    {
+      "case": "holdout_options_upload",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 111,
+      "reply": "**Use presigned S3 uploads:** about two days of frontend work, and file data never passes through the server, so its 4 GB of RAM stops being a limit.\n\n| Option | Effort | Trade-off |\n|---|---|---|\n| Raise the server limit from 100 MB to 2 GB | Smallest | The server buffers uploads in memory, so two concurrent 2 GB uploads use all 4 GB of RAM. |\n| Presigned S3 uploads | About 2 days (frontend) | File data stays off the server. |\n| Chunked resumable uploads through the server | About 1 week | Uploads resume after a dropped connection, but nobody has asked for that. |"
+    },
+    {
+      "case": "holdout_options_upload",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 117,
+      "reply": "I recommend presigned S3 uploads. They take about two days and keep file data off the server, so its memory limit no longer matters.\n\n| Option | Effort | Trade-off |\n|---|---|---|\n| **Raise the server limit** from 100 MB to 2 GB | Smallest | The server buffers uploads in memory and has 4 GB of RAM, so two concurrent 2 GB uploads use it all. |\n| **Upload directly to S3 with presigned URLs** | About 2 days (frontend change) | Large files never pass through the server. |\n| **Chunked resumable uploads through the server** | About 1 week | Uploads can resume after a dropped connection, but nobody has asked for that. |"
+    },
+    {
+      "case": "holdout_procedure",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 104,
+      "reply": "Run these four steps in order. Run steps 2 and 3 back to back: once the password changes, the old pods can't open new database connections until they restart.\n\n1. Generate a new password and store it in Vault:\n   ```\n   vault kv put secret/api/db password=<new>\n   ```\n2. Change the password on the primary database:\n   ```sql\n   ALTER ROLE api PASSWORD '<new>';\n   ```\n3. Restart the api so the pods read the new password from Vault. They read it only at startup.\n   ```\n   kubectl rollout restart deploy/api -n prod\n   ```\n4. Check that the new pods are ready:\n   ```\n   kubectl rollout status deploy/api -n prod\n   ```"
+    },
+    {
+      "case": "holdout_procedure",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 94,
+      "reply": "Run these four steps in order, doing steps 2 and 3 back to back. Between them, old pods can't open new database connections.\n\n1. Generate a new password and store it in Vault:\n   ```\n   vault kv put secret/api/db password=<new>\n   ```\n2. Set the new password on the primary database:\n   ```sql\n   ALTER ROLE api PASSWORD '<new>';\n   ```\n3. Restart the api deployment. The pods read the password from Vault only at startup.\n   ```\n   kubectl rollout restart deploy/api -n prod\n   ```\n4. Confirm the new pods are ready:\n   ```\n   kubectl rollout status deploy/api -n prod\n   ```"
+    },
+    {
+      "case": "multipart_decision",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 383,
+      "reply": "**Move exports to the queue.** An export takes about 40 seconds and the gateway closes requests after 30, so an export in the web request fails at the gateway every time.\n\n## Trade-off\n\n| | Web request | Queue |\n|---|---|---|\n| Works with the 30 s gateway limit | No | Yes |\n| New parts to build | None | Job status storage, a status endpoint, and status UI |\n| Behavior if the user closes the page | Export result is lost | Export continues; the user can return to it |\n| Retry on failure | Manual, by the user | Automatic |\n\nThe web request is only an option if the gateway limit is raised. Even then, an export that takes 40 seconds leaves little margin as exports grow.\n\n## What happens on failure\n\n- **Web request today:** the gateway returns a timeout, but the server may still finish and publish the file. If the user clicks again, a second file is published. This is the duplicate problem you want to avoid.\n- **Queue:** a failed job retries automatically. After the last attempt, the job is marked `failed` and the error is stored.\n- **Preventing duplicates:** each attempt writes to a temporary location. The job publishes the file under a name derived from the job ID, in one final step, and only if that file doesn't already exist. A retry after a successful publish finds the file and marks the job done without publishing again.\n- **Double clicks:** while a job for the same export is queued or running, a new request returns that job instead of creating a second one.\n\n## What the UI needs to show\n\n1. **Immediate confirmation:** \"Export started\" as soon as the job is queued, instead of a 40-second wait.\n2. **Current state:** queued, running, retrying (with the attempt number), done, or failed.\n3. **Result:** a download link when the job is done.\n4. **Failure:** the reason and a \"Try again\" button, which starts a new job.\n5. **Return visits:** the job's status after the user reloads or leaves the page, read from the stored job record.\n\n**Before you start:** job status storage must exist before the first job runs, because the UI, the retries, and the duplicate check all read from it."
+    },
+    {
+      "case": "multipart_decision",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 288,
+      "reply": "**Move exports to the queue.** An export takes about 40 seconds, but the gateway closes requests after 30. An export inside the web request would fail every time unless you raise the gateway timeout or get exports under 30 seconds.\n\n**The trade-off**\n\n| | Web request | Queue |\n|---|---|---|\n| Works with the 30-second gateway limit | No | Yes |\n| Extra work to build | None | Job status storage, a way to read job status, and retry handling |\n| What the user does | Clicks and waits for the file | Starts the export, then gets the file when the job finishes |\n| Retries | The user clicks again, which can create a duplicate | The worker retries automatically |\n\n**What happens on failure**\n\n- **Web request:** the user sees a timeout error at 30 seconds. The server might still finish and publish the file, so clicking again could publish a second copy.\n- **Queue:** the worker retries the failed job. To prevent duplicates, give each job an ID and publish the file under a name based on that ID. A retry then replaces or skips the existing file instead of adding another. After the last retry fails, mark the job as failed.\n\n**What the interface needs to show**\n\n1. **In progress:** confirm the export started and show that it's running. Disable the export button so the user can't start a second job for the same export.\n2. **Done:** a download link.\n3. **Failed:** an error message once all retries fail, with a button to start a new export.\n\nBecause the status is saved in job storage, it should still be there if the user reloads the page or comes back later."
+    },
+    {
+      "case": "progress_update",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 1,
+      "words": 53,
+      "reply": "Yes. The save request sends the correct value, and the database stores it, so the bug comes after the write. Either the server's response returns the old value, or the interface keeps showing its own local copy. Next, I'll compare the response with the value on screen to see which one it is."
+    },
+    {
+      "case": "progress_update",
+      "version": "revision",
+      "delivery": "system-prompt",
+      "run": 2,
+      "words": 48,
+      "reply": "Yes. The handler sends the correct value and the database stores it, so the bug comes after the save: either the response returns the old value or the interface keeps showing its local copy. Next, I'll compare the response with the value on screen to find out which."
+    }
+  ]
+}

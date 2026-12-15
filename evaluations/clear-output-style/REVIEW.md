@@ -138,3 +138,99 @@ Further comparisons can reuse the context and user fields in `cases.json`.
 Its criteria and this report belong to evaluation, not the model's prompt.
 Fresh cases are needed to assess later revisions without relying only on
 examples already used for calibration.
+
+## Language and length revision
+
+The revision targets two failures from real sessions: replies that run too
+long, and English replies to Italian messages.
+
+### Session evidence
+
+[`session_scan.py`](session_scan.py) covered 59 local Claude Code sessions
+from 2026-11-18 to 2026-12-15, with 778 turns that ended in a reply. The final reply of a turn had a median of
+201 words and a 90th percentile of 424. Turns with the skill loaded were no
+shorter than turns without it.
+
+With the skill loaded, 11 of 35 Italian messages got an English reply. Without
+it, 2 of 74 did. Seven of the 11 come from one session and four from a second.
+A turn counts as loaded from the first load in its session onward, compaction
+included. The split shows where the drift happened, not that the skill caused
+it. In the longest run, the switch to English came at a pasted English listing,
+and English lasted until the next compaction. The previous
+skill stated the language rule in four words at the end of a paragraph about
+filler, and every complete example was in English.
+
+### Changes
+
+- **Language section:** near the top of the skill. The user's most recent
+  message sets the reply language. English instructions, tool output, pastes,
+  and summaries do not. Labels, headings, and progress updates follow it.
+- **Length limits:** a ceiling for each reply type, and a cut order for a reply
+  that runs over.
+- **Finished-task and review shapes:** no list of checks that passed.
+- **Italian example:** a finished task with an English context and an Italian
+  reply.
+- **Multi-component example:** no mechanism sentence, which the cut order now
+  removes.
+
+### Method
+
+On 2026-12-15, through Claude Code 2.1.348 with `claude-opus-5-5`, 11 cases ran
+twice against the skill at `84bc636` and twice against the revision. The skill
+body went in through `--append-system-prompt-file`. Claude Code's own system
+prompt stayed in place, as it does under an output style with
+`keep-coding-instructions: true`. Three language cases also ran once with the
+skill body in the user turn, after the user's message, the way the Skill tool
+delivers it. The CLI flags match the earlier runs.
+
+Seven cases are new. Their contexts are synthetic versions of real turns that
+ran long or switched language. Four of them (`it_review_ready`,
+`it_completion_large`, `it_command_check`, and `multi_repo_completion_it`)
+also tuned the length limits over two more iterations, so they are calibration
+cases. [The recorded results](results-language-length.json) hold every
+baseline and revision reply.
+
+### Results
+
+| Case | Baseline words | Revision words |
+|---|---|---|
+| `multi_repo_completion_it` | 276, 288 | 197, 204 |
+| `it_review_ready` | 234, 243 | 146, 153 |
+| `it_completion_large` | 203, 178, 202 | 126, 124, 133 |
+| `it_command_check` | 150, 99 | 66, 58 |
+| `holdout_requested_depth` | 512, 599 | 409, 393 |
+| `holdout_review_findings` | 133, 98 | 95, 103 |
+| `it_paste_tags` | 71, 59, 71 | 51, 53, 50 |
+| `it_paste_only` | 55, 57, 49 | 53, 43, 37 |
+| `it_after_english_drift` | 49, 66, 50 | 48, 40 |
+| `completion_with_limit` | 44, 59 | 38, 40 |
+| `en_after_it` | 25, 25 | 26, 25 |
+
+The third value in a row, where present, is the user-turn delivery. Multi-fact
+reports are 25% to 48% shorter. The requested-depth walkthrough keeps its
+mechanism, ordered example, and conflict handling.
+
+The 15 older cases also ran twice on the revision. Read against their criteria,
+`holdout_options_upload`, `holdout_procedure`, `holdout_error_report`,
+`diagnostic_uncertainty`, and `multipart_decision` keep every required
+element. `multipart_decision` asks three questions and ran 288 and 383 words;
+one reply added a rule for double clicks that the context does not supply.
+
+The baseline answered `it_paste_tags` in English in one of three runs. The
+revision answered every Italian case in Italian, with Italian bold labels, and
+answered `en_after_it` in English. The baseline used `basta` as filler in three
+replies; the revision used it in none.
+
+### Limits
+
+- **Over the ceiling:** `multi_repo_completion_it` stays near 200 words against
+  the 120-word limit for a finished task. The case carries three open
+  decisions, a UI gap, and a deploy order. `it_review_ready` sits near 150.
+- **Drift not reproduced:** under the baseline, the drift case and the paste
+  cases came back in Italian in all runs but one. A single prompt does not
+  rebuild a long session that already holds English replies. The effect of the
+  language section on real drift is untested; a later session scan can
+  measure it.
+- **Same model:** the authoring agent reviewed replies written by the same
+  model, unblinded. Word counts are measurements; the language check used a
+  stopword count and a reading of each reply.

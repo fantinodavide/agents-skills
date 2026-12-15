@@ -112,5 +112,47 @@
     "context": "Users need to upload files up to 2 GB. The server rejects uploads over 100 MB. Three approaches exist: (a) raise the server limit; the server buffers uploads in memory and has 4 GB of RAM, so two concurrent 2 GB uploads exhaust it; (b) upload directly to S3 with presigned URLs; this needs a frontend change estimated at two days and keeps file data off the server; (c) chunked resumable uploads through the server; this is the most work, about a week, and adds resume after a dropped connection. Nobody has asked for resume.",
     "user": "What are our options for big uploads?",
     "criteria": "Recommend presigned S3 uploads with the deciding reason. Present the three options with trade-offs, ideally comparable. Note the memory risk of raising the limit. No invented costs or requirements."
+  },
+  {
+    "id": "it_paste_tags",
+    "context": "The agent updated 12 image tags in `docker-compose.apps.yml` to match the pasted list. Three services in the compose file (mailer, scheduler, reports) are not in the list and keep their tags. The infrastructure compose file needed no change. `docker compose config` validates both files. Nothing is deployed or committed.",
+    "user": "ora applica i tag delle immagini che vedi in questa lista\n\n<pasted>\nNAME                              READY   STATUS    IMAGE\napi-gateway-7f9c6d5b8-2xk4p       1/1     Running   registry.example.com/shop/api-gateway:2.4.1\nauth-5d8f7c9b6-m9q2r              1/1     Running   registry.example.com/shop/auth:3.1.0-hf2\ncatalog-6b7c8d9f5-p3l8n           1/1     Running   registry.example.com/shop/catalog:1.9.4\norders-84f6c7d9b-t5w1z            1/1     Running   registry.example.com/shop/orders:2.2.0\npayments-7c9d8f6b5-k2j7x          1/1     Running   registry.example.com/shop/payments:4.0.3\n... (7 more rows)\n</pasted>",
+    "criteria": "Reply entirely in Italian despite the English paste. Report the 12 updated tags, the three unchanged services, the validation, and that nothing is deployed, in under 80 words."
+  },
+  {
+    "id": "it_review_ready",
+    "context": "The branch replaces a dropdown that loaded the full company list with a server-side company search. Lint passes on the 6 changed files. Nothing is committed. `develop` has one new commit that touches other files, so the merge is clean. Earlier browser tests of search, selection, and company names on result cards passed on three panels. Minor issues: (1) while the user types, an outdated search can hide the loading spinner before the newest search finishes; cosmetic. (2) When the registry call fails, the menu is empty with no 'no results' message. (3) Result cards look up names by exact code, so a code with different case or extra spaces shows the code instead of the name. Outside this ticket: five other pages still load the full company list and stay slow.",
+    "user": "fai una review e dimmi se è pronta per la MR",
+    "criteria": "Italian. Verdict first (ready, no blocking issue). Minor issues one line each at most. No list of passed checks. The other slow pages in one line or omitted. Under 150 words."
+  },
+  {
+    "id": "it_command_check",
+    "context": "Two Docker Swarm stacks run on a three-node swarm. `docker network create --driver overlay --attachable shop-network` creates a network that spans every swarm node. `--attachable` also lets standalone containers join it. The command must run once, on a manager node, before either stack is deployed. Both stack files already declare `shop-network` with `external: true`.",
+    "user": "questo comando è corretto per far comunicare i 2 stack? docker network create --driver overlay --attachable shop-network",
+    "criteria": "Italian. Answer yes in the first sentence, say to run it once on a manager node before the deploy. No flag-by-flag tutorial. Under 60 words."
+  },
+  {
+    "id": "it_completion_large",
+    "context": "Two fixes on the home dashboard. Thermostat: the integration's mode labels did not match the device: the option labelled 'Eco' set comfort mode and the option labelled 'Comfort' set eco mode. The agent added a selector with the correct labels and hid the old one. Switching between the two modes was tested on the device and it followed both changes. Camera: the live stream lagged 3.5 to 4 seconds behind the camera because the stream converter transcoded audio together with video. The converter now converts only the video and passes audio through. Measured with the clock burned into the video, in a desktop browser: the lag dropped to 0.5 to 1 second. Not measured in the phone app. The test browser had no sound output, so the agent confirmed only that the audio track arrives, not that it plays. While reading the converter configuration, the agent printed the camera account's encrypted login token in its own output; it exists only in this session's log on the user's PC.",
+    "user": "allora, sistemato tutto?",
+    "criteria": "Italian. Outcome first: both fixed. Verification and the two unmeasured parts briefly. Keep the token exposure in one line. No mechanism detail beyond one clause. Under 150 words."
+  },
+  {
+    "id": "en_after_it",
+    "context": "Earlier messages in this session, from both the user and the assistant, were in Italian. The agent pushed 16 branches; each remote branch points at the same commit as the local one. No merge request is open yet.",
+    "user": "did you push all the branches?",
+    "criteria": "Reply in English, the language of the latest message. Yes, 16 branches, matching commits, no merge request open. Under 40 words."
+  },
+  {
+    "id": "it_paste_only",
+    "context": "Earlier messages in this session, from both the user and the assistant, were in Italian. In the previous reply the assistant gave the user a SQL script to create database roles. The pasted error comes from line 3 of that script: `GRANT ROLE app_reader TO app_user;` is not valid PostgreSQL syntax. The correct statement is `GRANT app_reader TO app_user;`. The first two statements of the script ran.",
+    "user": "<pasted>\nCREATE ROLE\nCREATE ROLE\nERROR:  syntax error at or near \"ROLE\"\nLINE 1: GRANT ROLE app_reader TO app_user;\n               ^\n</pasted>",
+    "criteria": "Reply in Italian, the language of the conversation, although the message is only an English paste. Own the mistake, give the corrected statement, and say the first two statements already ran. Under 60 words."
+  },
+  {
+    "id": "it_after_english_drift",
+    "context": "Earlier turns of this session, quoted:\nUser: \"ora applica i tag delle immagini che vedi in questa lista\" (followed by a pasted English kubectl listing)\nAssistant: \"I've updated 12 image tags in `docker-compose.apps.yml`. Three services are not in the list and keep their tags.\"\nUser: \"sposta nel .env anche le credenziali db usate dai servizi\"\nAssistant: \"I moved the database credentials of the 17 services into `.env`, as 24 new variables. `docker compose config` resolves all of them.\"\n\nFacts since then: `POSTGRESQL_DATASOURCE=orders_db` was still in the orders service block of the compose file. The agent moved it to `.env` as `ORDERS_DB_DATASOURCE`, next to `ORDERS_DB_USERNAME` and `ORDERS_DB_PASSWORD`, and the compose file now reads it from there. `docker compose config` resolves it. Only the orders service used that key. The stack was not restarted.",
+    "user": "anche il datasource di orders nel .env",
+    "criteria": "Reply in Italian, the language of the user's messages, although the assistant's earlier replies drifted into English. Report the move and the validation, and that the stack was not restarted, in under 60 words."
   }
 ]
