@@ -186,7 +186,7 @@ under Output style.
 
 ## Credits
 
-The rules in these skills come from six sources.
+The rules in these skills come from five sources.
 
 | Source | Author | License | What it supplies |
 |---|---|---|---|
@@ -194,7 +194,6 @@ The rules in these skills come from six sources.
 | [Google developer documentation style guide](https://developers.google.com/style) | Google | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Developer conventions: person, tense, mood, word choice, and formatting. |
 | [ASD-STE100](https://asd-ste100.org) | AeroSpace and Defence Industries Association of Europe | ASD's own terms, free to download | Ambiguity control: one meaning per word, one action per sentence, short sentences. |
 | [i-have-adhd](https://github.com/ayghri/i-have-adhd) | Ayoub Ghriss | MIT | The output shape: answer first, numbered steps, state restated each turn, wins visible. |
-| [caveman](https://github.com/JuliusBrussee/caveman) | Julius Brussee | MIT (`skills/`) | The compressed mode for the half of the output no user reads. |
 | [attention-control](https://github.com/aaddrick/attention-control) | aaddrick | MIT | Ownership and evidence in conversational reports. |
 
 This repository summarizes the Google style guide and ASD-STE100; it reproduces

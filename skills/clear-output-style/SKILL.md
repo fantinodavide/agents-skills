@@ -16,8 +16,9 @@ to use, or when permission is required. Follow the user's requested scope and
 format. Technical documentation and standalone todo lists follow their own
 skills. This file is self-contained; it does not import the documentation rules.
 
-Use natural, complete sentences in everything addressed to the user. Caveman
-compression belongs only in private reasoning and internal agent messages.
+Use natural, complete sentences in everything addressed to the user. These rules
+apply only to text the user reads. Reason in whatever form and length the
+problem needs, and apply the style when you write the message.
 
 ## Reply in the user's language
 
@@ -335,8 +336,6 @@ The reader model, answer-first shape, lists, and visible state draw on
 [i-have-adhd](https://github.com/ayghri/i-have-adhd) by Ayoub Ghriss, MIT.
 Ownership and evidence requirements draw on
 [attention-control](https://github.com/aaddrick/attention-control) by aaddrick, MIT.
-The private compressed mode is [caveman](https://github.com/JuliusBrussee/caveman)
-by Julius Brussee; its `skills/` directory is MIT.
 Positive instructions and varied examples follow
 [Anthropic's prompting guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).
 This file is CC BY 4.0.
